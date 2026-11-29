@@ -1,4 +1,4 @@
-// Pristupačnost prvog ekrana (docs/PLAN.md §6, red „Pristupačnost”): axe u svakom projektu matrice
+// Pristupačnost prvog ekrana (PLAN-MIGRACIJE.md (ductura/.github docs/plan) §6, red „Pristupačnost”): axe u svakom projektu matrice
 // i ručni izbor samo tipkovnicom. Kontrast prstena fokusa (D-188) axe ne provjerava.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
