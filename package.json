@@ -23,7 +23,10 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "sharp": "-"
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
