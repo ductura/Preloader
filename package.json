@@ -9,30 +9,54 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
-    "build": "node scripts/build.ts",
-    "budget": "node scripts/budget.ts dist budget.json",
-    "e2e": "node scripts/build.ts && playwright test -c e2e/matrix/playwright.config.ts",
+    "dev": "next dev -p 3100",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit -p src/components/landing/tsconfig.preloader.json && tsc --noEmit -p tsconfig.next.json",
+    "test": "vitest run --config src/components/landing/vitest.config.ts",
+    "build": "next build",
+    "budget": "node test/downloads/budget.ts",
+    "e2e": "next build && playwright test -c e2e/matrix/playwright.config.ts && playwright test -c e2e/vs2/playwright.ci.config.ts",
+    "e2e:vs2": "playwright test -c e2e/vs2/playwright.config.ts",
     "edge": "node deploy/edge/dev-proxy.mjs",
-    "sve": "node scripts/sve-lokalno.mjs"
+    "sve": "node scripts/sve-lokalno/main.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "sharp": "-"
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@ductura/contracts": "https://github.com/ductura/Institution_server/releases/download/contracts-v2.6.0/ductura-contracts-2.6.0.tgz",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.19.2",
-    "ajv": "8.20.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "esbuild": "^0.28.2",
     "fast-check": "4.10.2",
     "happy-dom": "^21.0.4",
     "typescript": "^5.9.3",
     "vitest": "^5.1.0",
     "yaml": "2.9.1"
+  },
+  "dependencies": {
+    "@ductura/contracts": "https://github.com/ductura/Institution_server/releases/download/contracts-v2.9.1/ductura-contracts-2.9.1.tgz",
+    "@tiptap/core": "3.33.0",
+    "@tiptap/extension-bold": "3.33.0",
+    "@tiptap/extension-document": "3.33.0",
+    "@tiptap/extension-heading": "3.33.0",
+    "@tiptap/extension-history": "3.33.0",
+    "@tiptap/extension-italic": "3.33.0",
+    "@tiptap/extension-paragraph": "3.33.0",
+    "@tiptap/extension-placeholder": "3.33.0",
+    "@tiptap/extension-text": "3.33.0",
+    "@tiptap/pm": "3.33.0",
+    "@tiptap/react": "3.33.0",
+    "ajv": "8.20.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

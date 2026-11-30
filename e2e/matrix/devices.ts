@@ -1,4 +1,4 @@
-// Matrica P-0.11: uređaj, motor i očekivani ishod nakon A1 (docs/PLAN.md §6, red „e2e (P-0.11)”).
+// Matrica P-0.11: uređaj, motor i očekivani ishod nakon A1 (PLAN-MIGRACIJE.md (ductura/.github docs/plan) §6, red „e2e (P-0.11)”).
 // Opera se provjerava ručno: Playwright nema njezin motor, a u Chromiumu bi bila samo drugi UA.
 import { devices, type PlaywrightTestOptions } from '@playwright/test';
 
