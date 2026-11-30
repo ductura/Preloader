@@ -60,9 +60,9 @@ describe('usluge iz ugovora §1', () => {
   test('Aplication_server: Institution_server, issuer simulatora i vlastita baza', () => {
     expect(OIDC_ISSUER).toBe('http://localhost:8090');
     expect(by('aplication-server')?.env).toMatchObject({ INSTITUTION_SERVER_URL: 'http://127.0.0.1:4000', AAI_OIDC_ISSUER: OIDC_ISSUER });
-    expect(by('aplication-server')?.database).toBe('ductura');
-    expect(by('institution-server')).toMatchObject({ env: {}, database: 'ductus' });
-    expect(DATABASES).toEqual({ institution: 'ductus', aplication: 'ductura' });
+    expect(by('aplication-server')?.database).toBe('ductura_aplikacija');
+    expect(by('institution-server')).toMatchObject({ env: {}, database: 'ductura' });
+    expect(DATABASES).toEqual({ institution: 'ductura', aplication: 'ductura_aplikacija' });
   });
 
   test('front institucije: issuer simulatora za form-action odjave', () => {

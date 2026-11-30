@@ -42,7 +42,7 @@ Isto radi u PowerShellu, cmd-u i terminalu na macOS-u i Linuxu: skripta ne treba
 
 1. uz `--docker` pokrene PostgreSQL 17 u Dockeru i čeka da prihvaća veze;
 2. izgradi preloader (`pnpm run build`);
-3. pripremi Aplication_server: stvori bazu `ductura` ako je nema, `pnpm run db:migrate` i lokalnog administratora platforme `admin` (`pnpm run admin:stvori admin --zamijeni`, lozinka na stdin). Lozinka se stvara jednom u `Aplication_server/.local/admin-lozinka` (0600) i nikad se ne ispisuje;
+3. pripremi Aplication_server: stvori bazu `ductura_aplikacija` ako je nema, `pnpm run db:migrate` i lokalnog administratora platforme `admin` (`pnpm run admin:stvori admin --zamijeni`, lozinka na stdin). Lozinka se stvara jednom u `Aplication_server/.local/admin-lozinka` (0600) i nikad se ne ispisuje;
 4. pokrene preloader (`next start` na :3100) i usluge iz ugovora §1:
 
 | Usluga | Port | Mapa | Naredba |
@@ -50,7 +50,7 @@ Isto radi u PowerShellu, cmd-u i terminalu na macOS-u i Linuxu: skripta ne treba
 | preloader (Next.js) | 3100 | ovaj repo | `pnpm run start` |
 | Aplication_server | 3110 | `Aplication_server` | `pnpm run dev` |
 | Aplication_front (`basePath: "/administracija"`, Aplication_front#24) | 3120 | `Aplication_front` | `pnpm run dev` |
-| Institution_server | 4000 | `Institution_server` | `pnpm run lokalno` (baza `ductus`, migracije, izmišljeni seed, `dist/server.js`) |
+| Institution_server | 4000 | `Institution_server` | `pnpm run lokalno` (baza `ductura`, migracije, izmišljeni seed, `dist/server.js`) |
 | lažni OIDC (simulator AAI@EduHr) | 8090 | `Institution_server` | isti `pnpm run lokalno` |
 | front institucije | 5173 | `Institution_front_web_chrome` | `pnpm run dev` |
 | edge | 8000 | ovaj repo | `node deploy/edge/dev-proxy.mjs` |
@@ -62,9 +62,9 @@ Usluga čiji checkout, `package.json` ili skripta nedostaje preskače se, a razl
 
 Okolina koju skripta postavlja:
 
-- Aplication_server: `DATABASE_URL` na bazu `ductura`, `INSTITUTION_SERVER_URL=http://127.0.0.1:4000`, `AAI_OIDC_ISSUER=http://localhost:8090` (issuer nove institucije; obrazac ga ne traži), `DUCTURA_ADMIN_TOKEN_SECRET` (nova pri svakom pokretanju, pa se administrator nakon ponovnog pokretanja prijavljuje iznova) i `DUCTURA_PROVISIONING_TOKEN` iz `.local/` Institution_servera.
+- Aplication_server: `DATABASE_URL` na bazu `ductura_aplikacija` (baza `ductura` pripada Institution_serveru), `INSTITUTION_SERVER_URL=http://127.0.0.1:4000`, `AAI_OIDC_ISSUER=http://localhost:8090` (issuer nove institucije; obrazac ga ne traži), `DUCTURA_ADMIN_TOKEN_SECRET` (nova pri svakom pokretanju, pa se administrator nakon ponovnog pokretanja prijavljuje iznova) i `DUCTURA_PROVISIONING_TOKEN` iz `.local/` Institution_servera.
 - Aplication_front: `APLICATION_SERVER_URL=http://127.0.0.1:3110`, `PUBLIC_ORIGIN=http://localhost:8000`.
-- Institution_server: samo `DATABASE_URL` na bazu `ductus`. Sve ostalo (server na `127.0.0.1:4000`, `APP_ORIGIN=http://localhost:8000`, issuer `http://localhost:8090`, povratak `http://localhost:8000/api/v1/auth/callback`, lozinke prijava i token provisioninga u `.local/`) postavlja njegov `pnpm lokalno` (vidi njegov `docs/LOKALNO.md`).
+- Institution_server: samo `DATABASE_URL` na bazu `ductura`. Sve ostalo (server na `127.0.0.1:4000`, `APP_ORIGIN=http://localhost:8000`, issuer `http://localhost:8090`, povratak `http://localhost:8000/api/v1/auth/callback`, lozinke prijava i token provisioninga u `.local/`) postavlja njegov `pnpm lokalno` (vidi njegov `docs/LOKALNO.md`).
 - front institucije: `INSTITUTION_SERVER_URL=http://127.0.0.1:4000`, `OIDC_ISSUER=http://localhost:8090` (CSP `form-action` stranice pušta preusmjeravanje odjave na simulator AAI@EduHr; bez njega odjava stane na stranici).
 - Ostalo iz Vaše okoline prolazi nepromijenjeno; `PORT`, `DATABASE_URL`, `DUCTURA_PROVISIONING_TOKEN` i `DUCTURA_ADMIN_TOKEN_SECRET` iz okoline se ne prenose. Nijedna tajna se ne ispisuje.
 
