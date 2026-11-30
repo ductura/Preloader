@@ -23,6 +23,12 @@ export const OIDC_ISSUER = 'http://localhost:8090';
 export const PRELOADER_PORT = 3100;
 /** Institution_server sluša samo na 127.0.0.1 (njegov `pnpm lokalno`). */
 const INSTITUTION_SERVER_URL = 'http://127.0.0.1:4000';
+/**
+ * Okolina preloadera: port i adresa Institution_servera, s kojeg stranica preuzimanja čita manifest
+ * (`src/downloads/manifest.ts`). Bez nje su obje poveznice za računalo prazne. Server koji ne odgovara
+ * daje praznu stranicu za 3 s, ne pad.
+ */
+export const PRELOADER_ENV = Object.freeze({ PORT: String(PRELOADER_PORT), INSTITUTION_SERVER_URL });
 
 /** Susjedni repozitoriji; ime mape se traži bez obzira na velika i mala slova. */
 export const REPOS = Object.freeze(['Aplication_server', 'Aplication_front', 'Institution_server', 'Institution_front_web_chrome']);
@@ -456,7 +462,7 @@ export async function main(env = process.env, argv = process.argv.slice(2)) {
   };
 
   const preloader = pnpmInvocation(env, ['run', 'start']);
-  start('preloader', preloader.command, preloader.args, root, { PORT: String(PRELOADER_PORT) });
+  start('preloader', preloader.command, preloader.args, root, { ...PRELOADER_ENV });
   for (const p of planned) if (p.service.name !== 'aplication-server') startService(p);
   start('edge', process.execPath, [join(root, 'deploy', 'edge', 'dev-proxy.mjs')], root, { DUCTURA_EDGE_PORT: '8000' });
 

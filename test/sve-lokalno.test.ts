@@ -18,6 +18,8 @@ import {
   OIDC_ISSUER,
   plan,
   pnpmInvocation,
+  PRELOADER_ENV,
+  PRELOADER_PORT,
   REPOS,
   reposDir,
   services,
@@ -65,6 +67,11 @@ describe('usluge iz ugovora §1', () => {
 
   test('front institucije: issuer simulatora za form-action odjave', () => {
     expect(by('front-institucije')?.env).toMatchObject({ INSTITUTION_SERVER_URL: 'http://127.0.0.1:4000', OIDC_ISSUER });
+  });
+
+  test('preloader: port i Institution_server za manifest preuzimanja (bez ručnog INSTITUTION_SERVER_URL)', () => {
+    expect(PRELOADER_ENV).toEqual({ PORT: String(PRELOADER_PORT), INSTITUTION_SERVER_URL: by('front-institucije')?.env.INSTITUTION_SERVER_URL });
+    expect(PRELOADER_ENV.INSTITUTION_SERVER_URL).toBe('http://127.0.0.1:4000');
   });
 
   test('nijedna usluga nema token ni tajnu u planu', () => {
