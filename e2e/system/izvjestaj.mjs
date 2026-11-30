@@ -56,6 +56,14 @@ export function buildRun({ env, repos, playwright, runUrl }) {
     const rows = playwrightScenarios(playwright);
     // Zelen korak bez ijednog testa nije dokaz: prazan izvještaj je PAD.
     if (rows.length === 0) rows.push({ id: 'A01', naziv: 'INT-07 usmjeravanje po uređaju', status: 'PAD', detalj: 'izvještaj nema nijedan test' });
+    // Korak može pasti i izvan pojedinog testa (npr. gašenje radnika nakon zelenih testova): tada izvještaj
+    // ima zelene redove i greške na vrhu. Prolaz traži i zelen korak i izvještaj bez grešaka.
+    const step = statusOf(env.INT07_OUTCOME);
+    const errors = Array.isArray(playwright.errors) ? playwright.errors : [];
+    if (step !== 'PROLAZ' || errors.length > 0) {
+      const first = errors.length > 0 ? String(errors[0]?.message ?? errors[0]).split('\n')[0].slice(0, 300) : '';
+      rows.push({ id: 'A01', naziv: 'INT-07 korak Playwrighta', status: step === 'PROLAZ' ? 'PAD' : step, detalj: first || `ishod koraka: ${env.INT07_OUTCOME || 'nepoznat'}` });
+    }
     scenarios.push(...rows);
   } else scenarios.push({ id: 'A01', naziv: 'INT-07 usmjeravanje po uređaju', status: statusOf(env.INT07_OUTCOME), detalj: 'nema JSON izvještaja' });
   scenarios.push({ id: 'A02/A03', naziv: 'INT-06 otvaranje izmišljene ustanove (Aplication_server)', status: statusOf(env.INT06_OUTCOME), detalj: '' });

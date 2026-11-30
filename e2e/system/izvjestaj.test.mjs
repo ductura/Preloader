@@ -49,6 +49,19 @@ test('buildRun: an empty Playwright report with a green step is not trusted blin
   assert.equal(run.sveProlazi, false);
 });
 
+test('buildRun: passing rows do not hide a failed INT-07 step or top-level report errors', () => {
+  const env = { STACK_OUTCOME: 'success', INT07_OUTCOME: 'failure', INT06_OUTCOME: 'success' };
+  const passing = report(spec('a', 'expected', ['passed']));
+  const failedStep = buildRun({ env, repos: [], playwright: passing });
+  assert.equal(failedStep.sveProlazi, false);
+  assert.deepEqual(failedStep.scenariji.filter((s) => s.id === 'A01').map((s) => s.status), ['PAD']);
+  const missing = buildRun({ env: { ...env, INT07_OUTCOME: '' }, repos: [], playwright: passing });
+  assert.equal(missing.sveProlazi, false);
+  const teardown = buildRun({ env: { ...env, INT07_OUTCOME: 'success' }, repos: [], playwright: { ...passing, errors: [{ message: 'Worker teardown timeout\nstack' }] } });
+  assert.equal(teardown.sveProlazi, false);
+  assert.equal(teardown.scenariji.find((s) => s.id === 'A01' && s.status === 'PAD').detalj, 'Worker teardown timeout');
+});
+
 test('repoShas and markdown list every repo with its SHA', () => {
   const repos = repoShas('/x', { REF_WEB_OTHER: 'migracija/nextjs', GITHUB_REF_NAME: 'b' }, (cwd) => {
     if (cwd.endsWith('Web_other')) throw new Error('no checkout');
