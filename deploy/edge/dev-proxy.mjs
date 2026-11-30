@@ -26,7 +26,7 @@
 // HTML preloadera (i stranica greške uz 502) dobiva CSP iz hasheva svoje skripte i stila (DAN-995).
 import { createServer, request as httpRequest } from 'node:http';
 import { connect } from 'node:net';
-import { contentSecurityPolicyFor } from './content-security-policy.ts';
+import { appRouterContentSecurityPolicy, contentSecurityPolicyFor } from './content-security-policy.ts';
 import { EDGE_ONLY_REDIRECT, entryFor, redirectFor, SERVICES, serviceFor } from './routes.ts';
 import { isMain } from '../../scripts/is-main.ts';
 
@@ -62,6 +62,18 @@ export const DEFAULT_PORT = 8000;
  * Politika za HTML preloadera koji nema CSP-a iz hasheva (npr. `next dev` sa svojim skriptama ili
  * komprimiran odgovor): ništa se ne izvršava ni ne učitava. Stranica se tada vidi bez stila.
  */
+/**
+ * Stranice preloadera koje gradi App Router (vanjski CSS, skripte Nexta, podaci RSC-a): dobivaju politiku
+ * iz `appRouterContentSecurityPolicy`, ne onu statične stranice s jednom skriptom. Usporedba bez velikih
+ * slova i završne kose crte, kao Nextovo podudaranje putanja. Samo lokalni edge.
+ */
+export const APP_ROUTER_PAGES = Object.freeze(['/ductus']);
+
+/** Je li putanja stranica App Routera iz `APP_ROUTER_PAGES`. */
+export function isAppRouterPage(/** @type {string} */ path) {
+  return APP_ROUTER_PAGES.includes(path.toLowerCase().replace(/\/+$/, ''));
+}
+
 export const FALLBACK_CSP = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /** Najveća HTML stranica preloadera koju edge pročita da bi izračunao CSP. */
@@ -267,8 +279,9 @@ function readBody(/** @type {import('node:http').IncomingMessage} */ incoming, /
  * @param {string[]} headers zaglavlja odgovora (sirova)
  * @param {import('node:http').IncomingMessage} incoming
  * @param {(line: string) => void} log
+ * @param {boolean} [appRouter] stranica iz `APP_ROUTER_PAGES`
  */
-async function sendHtml(res, status, headers, incoming, log) {
+async function sendHtml(res, status, headers, incoming, log, appRouter = false) {
   let body;
   try {
     body = await readBody(incoming, MAX_HTML_BYTES);
@@ -287,7 +300,8 @@ async function sendHtml(res, status, headers, incoming, log) {
     log(`preloader: komprimiran HTML (${encoding}), stroga politika`);
   } else {
     try {
-      policy = await contentSecurityPolicyFor(body.toString('utf8'), { scriptOptional: true });
+      const html = body.toString('utf8');
+      policy = appRouter ? await appRouterContentSecurityPolicy(html) : await contentSecurityPolicyFor(html, { scriptOptional: true });
     } catch (error) {
       log(`preloader: stranica nema CSP iz hasheva (${error instanceof Error ? error.message : error}), stroga politika`);
     }
@@ -381,7 +395,7 @@ export async function createEdge({ targets = targetsFromEnv({}), log = () => {} 
       // Rub odlučuje o indeksiranju javne putanje: zaglavlje uzvodnog se zamjenjuje.
       const received = noindex ? without(endToEnd(incoming.rawHeaders), ['x-robots-tag']) : endToEnd(incoming.rawHeaders);
       if (preloader && status !== 304 && isHtml(incoming.headers['content-type'])) {
-        void sendHtml(res, status, [...received, ...robots], incoming, log);
+        void sendHtml(res, status, [...received, ...robots], incoming, log, isAppRouterPage(path));
         return;
       }
       const headers = [...received, ...robots];

@@ -98,3 +98,34 @@ export async function contentSecurityPolicyFor(html: string, { scriptOptional = 
   if (script === null) return policyOf("'none'", style);
   return pageContentSecurityPolicy({ scriptHash: await scriptHash(script), styleHash: style });
 }
+
+/**
+ * Politika za stranicu App Routera (Ductusova naslovnica pod `/ductus`, samo lokalni edge): skripte s
+ * vlastitog izvora (`/_next/static`) i hash svake ugrađene skripte (podaci RSC-a, `self.__next_f`),
+ * stilovi i fontovi s vlastitog izvora. Bez 'unsafe-inline' i 'unsafe-eval'. Hash pogrešno izdvojenog
+ * teksta ne odgovara nijednoj skripti koju preglednik izvršava, pa se takva skripta blokira (zatvoreno).
+ */
+export async function appRouterContentSecurityPolicy(html: string): Promise<string> {
+  const text = html.replace(/\r\n?/g, '\n');
+  const hashes = new Set<string>();
+  for (const match of text.matchAll(/<script(?![\w-])([^>]*)>/gi)) {
+    if (/\ssrc\s*=/i.test(match[1] ?? '')) continue;
+    const start = match.index + match[0].length;
+    const end = text.slice(start).search(/<\/script[\t\n\f />]/i);
+    if (end < 0) throw new Error('CSP page <script> is not closed');
+    hashes.add(`'${await scriptHash(text.slice(start, start + end))}'`);
+  }
+  if (/<style(?![\w-])/i.test(text)) throw new Error('CSP App Router page must not have an inline <style>');
+  return [
+    "default-src 'none'",
+    ["script-src 'self'", ...hashes].join(' '),
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}

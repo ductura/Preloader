@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { connect } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { createEdge, DEFAULT_TARGETS, FALLBACK_CSP, forwardFor, routeFor, targetsFromEnv } from '../deploy/edge/dev-proxy.mjs';
+import { createEdge, DEFAULT_TARGETS, FALLBACK_CSP, forwardFor, isAppRouterPage, routeFor, targetsFromEnv } from '../deploy/edge/dev-proxy.mjs';
 import { BASES, entriesFor, entryFor, LEGACY_REDIRECTS, redirectFor, redirectsFor } from '../deploy/edge/routes.ts';
 
 interface Seen {
@@ -47,6 +47,12 @@ const policy = (script: string, style: string) =>
 const nextPage = (body: string, script?: string) =>
   `<!doctype html><html lang="hr"><head><title data-next-head="">Ductura</title><style data-next-head="">b{}</style></head>` +
   `<body><div id="__next">${body}</div>${script === undefined ? '' : `<script>${script}</script>`}</body></html>`;
+/** Stranica App Routera: vanjski CSS i skripte Nexta, ugrađeni podaci RSC-a, oznake Suspensea. */
+const appRouterPage = (inline = '') =>
+  '<!DOCTYPE html><html lang="hr"><head><link rel="stylesheet" href="/_next/static/css/a.css" data-precedence="next"/>' +
+  '<script src="/_next/static/chunks/main.js" async=""></script></head><body><!--$--><main>Ductus</main><!--/$-->' +
+  '<script>(self.__next_f=self.__next_f||[]).push([0])</script><script id="_R_">self.__next_f.push([1,"x"])</script>' +
+  `${inline}</body></html>`;
 const PAGES: Record<string, { status: number; body: string | Buffer; headers?: Record<string, string> }> = {
   '/greska.html': { status: 200, body: nextPage('<p>greška</p>', 'greska()') },
   // Preloader na `/ulaz` (karta adresa D-318); Next ga sam prepisuje na `/`.
@@ -56,6 +62,11 @@ const PAGES: Record<string, { status: number; body: string | Buffer; headers?: R
   '/html/304': { status: 304, body: '', headers: { ETag: '"v1"' } },
   '/html/dev': { status: 200, body: nextPage('<p>dev</p>', 'prvi()').replace('</body>', '<script src="/_next/static/chunks/a.js" defer=""></script></body>') },
   '/html/gzip': { status: 200, body: gzipSync(nextPage('<p>gzip</p>', 'prvi()')), headers: { 'Content-Encoding': 'gzip' } },
+  '/ductus': { status: 200, body: appRouterPage() },
+  '/Ductus/': { status: 200, body: appRouterPage() },
+  '/ductus/druga': { status: 200, body: appRouterPage() },
+  '/html/app-router': { status: 200, body: appRouterPage() },
+  '/ductus?stil=1': { status: 200, body: appRouterPage('<style>b{}</style>') },
   '/html/velika': { status: 200, body: nextPage(`<p>${'x'.repeat(1024 * 1024)}</p>`, 'prvi()') },
 };
 
@@ -275,6 +286,30 @@ describe('preloader (Next.js)', () => {
     const res = await get(path);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-security-policy')).toBe(FALLBACK_CSP);
+  });
+
+  test.each(['/ductus', '/Ductus/'])('%s (App Router): skripte s vlastitog izvora i hash svake ugrađene', async (path) => {
+    const res = await get(path);
+    expect(res.status).toBe(200);
+    const scripts = [`'${sha('(self.__next_f=self.__next_f||[]).push([0])')}'`, `'${sha('self.__next_f.push([1,"x"])')}'`];
+    expect(res.headers.get('content-security-policy')).toBe(
+      `default-src 'none'; script-src 'self' ${scripts.join(' ')}; style-src 'self'; font-src 'self'; img-src 'self'; ` +
+        "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    );
+  });
+
+  test.each(['/html/app-router', '/ductus/druga', '/ductus?stil=1'])(
+    '%s: stranica App Routera izvan popisa ili s ugrađenim stilom dobiva strogu politiku',
+    async (path) => {
+      const res = await get(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-security-policy')).toBe(FALLBACK_CSP);
+    },
+  );
+
+  test('popis stranica App Routera: bez velikih slova i završne kose crte, ne i podstranice', () => {
+    expect(['/ductus', '/DUCTUS', '/ductus/', '/ductus//'].every(isAppRouterPage)).toBe(true);
+    expect(['/', '/ulaz', '/ductus/druga', '/ductusx', '/html/app-router'].some(isAppRouterPage)).toBe(false);
   });
 
   test('304 prolazi bez tijela i bez zamjenske politike (ostaje spremljeni CSP)', async () => {
