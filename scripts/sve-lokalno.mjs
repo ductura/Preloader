@@ -34,7 +34,8 @@ export const PRELOADER_ENV = Object.freeze({ PORT: String(PRELOADER_PORT), INSTI
 export const REPOS = Object.freeze(['Aplication_server', 'Aplication_front', 'Institution_server', 'Institution_front_web_chrome']);
 
 /** Baze na lokalnom PostgreSQL-u: Institution_server dopušta samo `ductus`, Aplication_server ima svoju. */
-export const DATABASES = Object.freeze({ institution: 'ductus', aplication: 'ductura' });
+// Institution_server traži bazu ductura (njegov scripts/lokalno/config.ts, SRV #1032), pa Aplication_server dobiva svoju.
+export const DATABASES = Object.freeze({ institution: 'ductura', aplication: 'ductura_aplikacija' });
 
 /** Lokalni administrator platforme; lozinka se stvara jednom u `.local/` Aplication_servera i nikad ne ispisuje. */
 export const ADMIN_USER = 'admin';

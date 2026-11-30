@@ -8,8 +8,8 @@ on:
     inputs:
       aplication_server_ref: { description: 'Aplication_server (grana s INT-06 testom)', default: 'migracija/cint06-admin-otvaranje-ustanove-e2e' }
       aplication_front_ref: { description: 'Aplication_front', default: 'migracija/faza2' }
-      institution_server_ref: { description: 'Institution_server', default: 'migracija/kopija-ductus-backend' }
-      institution_front_ref: { description: 'Institution_front_web_chrome', default: 'migracija/kopija-ductus-front' }
+      institution_server_ref: { description: 'Institution_server', default: 'main' }
+      institution_front_ref: { description: 'Institution_front_web_chrome', default: 'main' }
       institution_web_mobile_ref: { description: 'Institution_web_mobile', default: 'migracija/nextjs' }
       web_other_ref: { description: 'Web_other', default: 'migracija/nextjs' }
   push:
@@ -44,8 +44,8 @@ jobs:
       # Svi repoi ductura/* su javni: checkout ne treba tajnu ni PAT.
       REF_APLICATION_SERVER: ${{ inputs.aplication_server_ref || 'migracija/cint06-admin-otvaranje-ustanove-e2e' }}
       REF_APLICATION_FRONT: ${{ inputs.aplication_front_ref || 'migracija/faza2' }}
-      REF_INSTITUTION_SERVER: ${{ inputs.institution_server_ref || 'migracija/kopija-ductus-backend' }}
-      REF_INSTITUTION_FRONT: ${{ inputs.institution_front_ref || 'migracija/kopija-ductus-front' }}
+      REF_INSTITUTION_SERVER: ${{ inputs.institution_server_ref || 'main' }}
+      REF_INSTITUTION_FRONT: ${{ inputs.institution_front_ref || 'main' }}
       REF_WEB_MOBILE: ${{ inputs.institution_web_mobile_ref || 'migracija/nextjs' }}
       REF_WEB_OTHER: ${{ inputs.web_other_ref || 'migracija/nextjs' }}
     steps:
