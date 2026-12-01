@@ -9,7 +9,8 @@ import { safeReturnTo } from '../src/sign-in/index.ts';
 
 const ROOTS = ['src', 'app', 'pages', 'deploy', 'next.config.ts', 'vercel.json'];
 const CODE = /\.(?:[cm]?[jt]sx?|json|css|html)$/;
-const TEST = /(?:\.test\.[cm]?[jt]sx?|\/fixtures?\/)/;
+const TEST = /\.test\.[cm]?[jt]sx?/;
+const FIXTURE = /(?:^|[/\\])fixtures?(?:[/\\]|$)/;
 
 /** Every host in the text whose last label is the reserved `invalid` TLD (RFC 2606). */
 export const invalidHosts = (text: string): string[] =>
@@ -17,6 +18,7 @@ export const invalidHosts = (text: string): string[] =>
     .map((m) => m[0]);
 
 const files = (path: string): string[] => {
+  if (FIXTURE.test(path)) return [];
   if (statSync(path).isFile()) return CODE.test(path) && !TEST.test(path) ? [path] : [];
   return readdirSync(path).flatMap((name) => (name === 'node_modules' ? [] : files(join(path, name))));
 };
@@ -49,10 +51,23 @@ describe('izvršni kod nema .invalid hostova (F4-PRE-HOST)', () => {
   it('pregledava izvorni kod, stranice i rub', () => {
     expect(scanned).toContain(join('src', 'sign-in', 'return-to.ts'));
     expect(scanned).toContain('next.config.ts');
-    expect(scanned.some((f) => f.startsWith('deploy/'))).toBe(true);
+    expect(scanned).toContain(join('deploy', 'edge', 'index.ts'));
   });
 
-  it.each(ROOTS.flatMap(files))('%s', (file) => {
+  it.each([
+    ['deploy/edge/fixtures/sample.ts', 'deploy/edge/fixture/sample.ts', 'deploy/edge/fixtures-helper.ts'],
+    ['deploy\\edge\\fixtures\\sample.ts', 'deploy\\edge\\fixture\\sample.ts', 'deploy\\edge\\fixtures-helper.ts'],
+  ])('izuzima fixture direktorije u %s', (plural, singular, source) => {
+    expect(FIXTURE.test(plural)).toBe(true);
+    expect(FIXTURE.test(singular)).toBe(true);
+    expect(FIXTURE.test(source)).toBe(false);
+  });
+
+  it('preskače postojeći fixture direktorij', () => {
+    expect(files(join('test', 'fixtures'))).toEqual([]);
+  });
+
+  it.each(scanned)('%s', (file) => {
     expect(invalidHosts(readFileSync(file, 'utf8'))).toEqual([]);
   });
 });
