@@ -4,12 +4,15 @@
  * another origin falls back to the default page. The value is stored with
  * the login attempt (state), never read from the callback query.
  *
- * Preneseno doslovno iz Ductus src/server/auth/return-to.ts (DAN-994).
+ * Preneseno doslovno iz Ductus src/server/auth/return-to.ts (DAN-994); jedina
+ * razlika je BASE: javno podrijetlo ductura.org umjesto .invalid (F4-PRE-HOST).
  */
 export const DEFAULT_RETURN_TO = '/';
 
 const MAX_LENGTH = 512;
-const BASE = 'https://ductus.invalid';
+// Public origin (D1, plan §1c: one domain ductura.org with sub-paths). It only
+// anchors relative parsing below; a path is kept when it stays on this origin.
+const BASE = 'https://ductura.org';
 // C0 and C1 controls, line and paragraph separators, and invisible format
 // characters (zero-width, bidi), which browsers strip or reinterpret.
 const UNSAFE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
