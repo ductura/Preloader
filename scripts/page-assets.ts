@@ -31,10 +31,16 @@ export interface PageAssets {
   css: string;
 }
 
-export async function pageAssets(root: string = process.cwd()): Promise<PageAssets> {
-  const css = readFileSync(join(root, 'src/style.css'), 'utf8')
+/** Zajednički stil (`src/style.css`) za ugradnju u stranicu: bez komentara i suvišnih razmaka. */
+export function inlineStyle(root: string = process.cwd(), extra = ''): string {
+  const css = `${readFileSync(join(root, 'src/style.css'), 'utf8')}\n${extra}`
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
   if (/<\/style/i.test(css)) throw new Error('inline style contains </style');
+  return css;
+}
+
+export async function pageAssets(root: string = process.cwd()): Promise<PageAssets> {
+  const css = inlineStyle(root);
   return {
     script: await bundle(root, 'src/main.ts', 'startPreloader'),
     errorScript: await bundle(root, 'src/errors/main.ts', 'startErrorPage'),
