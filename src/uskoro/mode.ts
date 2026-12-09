@@ -1,10 +1,15 @@
 // Ulaz do daljnjega (Daniel, 9. 12. 2026.): ductura.org prikazuje samo stranicu „Uskoro!”, na cijeloj domeni.
 // Kod preusmjerivača (PreloaderMain, choice, client-context) i rewriteovi usluga ostaju u repou, samo isključeni.
-// Vraćanje: `DUCTURA_ULAZ=puni` pri izgradnji (`next build`); bez varijable (ili s drugom vrijednošću) vrijedi „Uskoro!”.
+// „Uskoro!” vrijedi samo za produkcijsku izgradnju (`VERCEL_ENV=production`) ili uz izričit `DUCTURA_ULAZ=uskoro`.
+// Svaka druga izgradnja (Vercel preview, staging, `pnpm sve`, `pnpm dev`, sistem e2e) daje puni ulaz.
+// `DUCTURA_ULAZ=puni` uvijek pobjeđuje (i nad `uskoro` i nad produkcijom).
 
-/** Točno `puni` isključuje „Uskoro!”; sve ostalo, i prazna vrijednost, drži stranicu. */
+/** Redoslijed: `puni` → puni ulaz; `uskoro` → „Uskoro!”; inače „Uskoro!” samo na Vercel produkciji. */
 export function comingSoon(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
-  return env['DUCTURA_ULAZ'] !== 'puni';
+  const flag = env['DUCTURA_ULAZ'];
+  if (flag === 'puni') return false;
+  if (flag === 'uskoro') return true;
+  return env['VERCEL_ENV'] === 'production';
 }
 
 /** Stranica na koju se prepisuje svaka adresa (`pages/uskoro.tsx`). */

@@ -21,7 +21,19 @@ function matches(source: string, path: string): boolean {
 const target = (path: string) => uskoroRewrites().find((r) => matches(r.source, path))?.destination ?? null;
 
 describe('zastavica', () => {
-  test.each([[{}, true], [{ DUCTURA_ULAZ: '' }, true], [{ DUCTURA_ULAZ: 'uskoro' }, true], [{ DUCTURA_ULAZ: 'PUNI' }, true], [{ DUCTURA_ULAZ: 'puni' }, false]])(
+  test.each([
+    [{ VERCEL_ENV: 'production' }, true],
+    [{ VERCEL_ENV: 'preview' }, false],
+    [{ VERCEL_ENV: 'development' }, false],
+    [{}, false],
+    [{ DUCTURA_ULAZ: '' }, false],
+    [{ DUCTURA_ULAZ: '', VERCEL_ENV: 'production' }, true],
+    [{ DUCTURA_ULAZ: 'puni', VERCEL_ENV: 'production' }, false],
+    [{ DUCTURA_ULAZ: 'uskoro', VERCEL_ENV: 'preview' }, true],
+    [{ DUCTURA_ULAZ: 'uskoro' }, true],
+    [{ DUCTURA_ULAZ: 'PUNI', VERCEL_ENV: 'production' }, true],
+    [{ DUCTURA_ULAZ: 'puni' }, false],
+  ])(
     '%j: uskoro=%s',
     (env, expected) => expect(comingSoon(env)).toBe(expected),
   );
@@ -41,12 +53,26 @@ describe('rewriteovi cijele domene', () => {
       INSTITUTION_FRONT_URL: 'https://front.example.test',
       APLICATION_FRONT_URL: 'https://admin.example.test',
     });
-    delete process.env['DUCTURA_ULAZ'];
+    process.env['DUCTURA_ULAZ'] = 'uskoro';
     try {
       const rewrites = await nextConfig.rewrites?.();
       expect(rewrites).toEqual({ beforeFiles: uskoroRewrites(), afterFiles: [], fallback: [] });
       expect(JSON.stringify(rewrites)).not.toContain('example.test');
       expect(await nextConfig.headers?.()).toEqual([]);
+    } finally {
+      for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
+      Object.assign(process.env, saved);
+    }
+  });
+
+  test('Vercel produkcija bez zastavice daje „Uskoro!”, preview daje puni ulaz', async () => {
+    const saved = { ...process.env };
+    delete process.env['DUCTURA_ULAZ'];
+    try {
+      process.env['VERCEL_ENV'] = 'production';
+      expect(await nextConfig.rewrites?.()).toEqual({ beforeFiles: uskoroRewrites(), afterFiles: [], fallback: [] });
+      process.env['VERCEL_ENV'] = 'preview';
+      expect(JSON.stringify(await nextConfig.rewrites?.())).toContain('/ulaz');
     } finally {
       for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
       Object.assign(process.env, saved);
