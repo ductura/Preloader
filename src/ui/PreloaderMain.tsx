@@ -1,5 +1,6 @@
 // Prvi ekran preloadera; isti sadržaj kao stara statična stranica. Logiku u pregledniku ugrađuje `pages/index.tsx` (`src/main.ts`).
 import { defaultConfig, type Config } from '../config.ts';
+import { Wordmark } from './Wordmark.tsx';
 import { clientText, PACKAGE_LABELS, text } from '../text.ts';
 
 type Option = readonly [key: 'view' | 'package', value: string, name: string];
@@ -21,7 +22,7 @@ const Choice = ({ href, label }: { href: string; label: string }) => <li><a href
 export function PreloaderMain({ config = defaultConfig }: { config?: Config }) {
   return (
     <main className="sheet">
-      <h1 className="brand">Ductur<span>a</span></h1>
+      <Wordmark as="h1" />
       <p className="lead">{text.lead}</p>
       <p><a id="open-app" className="button" href={config.frontends.web}>{text.openApp}</a></p>
       <p id="countdown" aria-live="polite" hidden></p>
