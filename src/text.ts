@@ -15,6 +15,9 @@ export const text = {
   choicePackage: 'Desktop paket',
 } as const;
 
+/** Stranica „Uskoro!” (ULAZ-USKORO): znak i naslov, ništa drugo. */
+export const uskoroText = { title: 'Ductura', heading: 'Uskoro!' } as const;
+
 /** Stanja greške (P-0.5); ključ bira `errorViewFor` iz `src/errors/`. */
 export const errorText = {
   badRequest: { title: 'Zahtjev nije prihvaćen', body: 'Poslani podaci nisu ispravnog oblika. Učitajte stranicu ponovno.' },

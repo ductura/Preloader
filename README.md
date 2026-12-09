@@ -60,3 +60,7 @@ Tekstovi stanja greške nisu na glavnoj stranici: `/greska.html?status=<status i
 - iPadOS 13+ u zadanom načinu predstavlja se kao Mac. Za njega treba dodati provjeru na klijentu (`navigator.maxTouchPoints`).
 - Za Windows na ARM-u i Apple Silicon/Intel treba odlučiti nude li se zasebni paketi.
 - Usklađivanje s jednim web repozitorijem (putanja `/app/`) ide zasebnim korakom.
+
+## Uskoro! (ULAZ-USKORO, 9. 12. 2026.)
+
+Do daljnjega ductura.org prikazuje samo stranicu „Uskoro!” (`pages/uskoro.tsx`) na cijeloj domeni: `next.config.ts` prepisuje svaku adresu na nju (`src/uskoro/mode.ts`), a rewriteovi usluga (`/api/v1`, `/admin`, …) se ne dodaju, pa ništa iza nije dostupno. Kod preusmjerivača ostaje u repou, isključen. Vraćanje starog ulaza: `DUCTURA_ULAZ=puni` pri izgradnji (`pnpm sve`, `pnpm budget` i stari e2e to rade sami, u `.next-puni`). `pnpm e2e` prvo provjerava „Uskoro!” (`e2e/uskoro/`), zatim stari ulaz. Snimke: `docs/uskoro/`.

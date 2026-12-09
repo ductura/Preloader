@@ -97,6 +97,8 @@ beforeAll(async () => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NEXT_TELEMETRY_DISABLED: '1',
+    // Stari ulaz i rewriteovi usluga provjeravaju se uz isključen „Uskoro!” (test/uskoro-start.test.ts: zadano).
+    DUCTURA_ULAZ: 'puni',
     APLICATION_FRONT_URL: `http://127.0.0.1:${ports.admin}`,
     INSTITUTION_SERVER_URL: `http://127.0.0.1:${ports.api}/`,
     INSTITUTION_FRONT_URL: `http://127.0.0.1:${ports.front}`,
