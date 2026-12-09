@@ -52,7 +52,7 @@ try {
   const budget = parseBudget(readFileSync('budget.json', 'utf8'));
   const route = 'preuzimanje.html';
   const statics = Object.keys(budget.files).filter((name) => name !== route);
-  const { sizes, total } = nextPageSizes('.next', statics);
+  const { sizes, total } = nextPageSizes(process.env.DUCTURA_DIST ?? '.next', statics);
   const downloadBytes = gzipSync(html, { level: 9 }).length;
   sizes.set(route, downloadBytes);
   for (const [name, size] of sizes) console.log(`${name}: ${size} B gzip (granica ${budget.files[name]} B)`);

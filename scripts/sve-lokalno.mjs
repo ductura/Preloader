@@ -408,7 +408,8 @@ export async function main(env = process.env, argv = process.argv.slice(2)) {
 
   console.log('Gradim preloader (next build) ...');
   const build = pnpmInvocation(env, ['run', 'build']);
-  const built = spawnSync(build.command, build.args, { cwd: root, env: childEnv(env, {}), stdio: 'inherit', windowsHide: true });
+  // Na ductura.org je do daljnjega samo „Uskoro!” (src/uskoro/mode.ts); lokalni stog gradi puni ulaz.
+  const built = spawnSync(build.command, build.args, { cwd: root, env: childEnv(env, { DUCTURA_ULAZ: 'puni' }), stdio: 'inherit', windowsHide: true });
   if (built.status !== 0) throw new Error('Izgradnja preloadera nije uspjela.');
 
   /** @type {Map<string, Record<string, string>>} okolina usluge osim `service.env` */
