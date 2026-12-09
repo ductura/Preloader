@@ -63,4 +63,12 @@ Tekstovi stanja greške nisu na glavnoj stranici: `/greska.html?status=<status i
 
 ## Uskoro! (ULAZ-USKORO, 9. 12. 2026.)
 
-Do daljnjega ductura.org prikazuje samo stranicu „Uskoro!” (`pages/uskoro.tsx`) na cijeloj domeni: `next.config.ts` prepisuje svaku adresu na nju (`src/uskoro/mode.ts`), a rewriteovi usluga (`/api/v1`, `/admin`, …) se ne dodaju, pa ništa iza nije dostupno. Kod preusmjerivača ostaje u repou, isključen. Vraćanje starog ulaza: `DUCTURA_ULAZ=puni` pri izgradnji (`pnpm sve`, `pnpm budget` i stari e2e to rade sami, u `.next-puni`). `pnpm e2e` prvo provjerava „Uskoro!” (`e2e/uskoro/`), zatim stari ulaz. Snimke: `docs/uskoro/`.
+Do daljnjega ductura.org prikazuje samo stranicu „Uskoro!” (`pages/uskoro.tsx`) na cijeloj domeni, i to samo u produkcijskoj izgradnji: `next.config.ts` prepisuje svaku adresu na nju (`src/uskoro/mode.ts`), a rewriteovi usluga (`/api/v1`, `/admin`, …) se ne dodaju, pa ništa iza nije dostupno. Kod preusmjerivača ostaje u repou, isključen. Svaka druga izgradnja daje puni ulaz. `pnpm e2e` prvo provjerava „Uskoro!” (`e2e/uskoro/`, uz `DUCTURA_ULAZ=uskoro`), zatim stari ulaz (`DUCTURA_ULAZ=puni`, `.next-puni`). Snimke: `docs/uskoro/`.
+
+| Okruženje | `VERCEL_ENV` | `DUCTURA_ULAZ` | Ulaz |
+| --- | --- | --- | --- |
+| Vercel produkcija (ductura.org) | `production` | bez | „Uskoro!” |
+| Vercel preview, staging | `preview` | bez | puni |
+| `pnpm dev`, `pnpm sve`, sistem e2e | bez | bez | puni |
+| bilo koje | bilo koji | `uskoro` | „Uskoro!” |
+| bilo koje | bilo koji | `puni` | puni (uvijek pobjeđuje) |

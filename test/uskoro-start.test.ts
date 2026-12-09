@@ -49,7 +49,7 @@ beforeAll(async () => {
   project = join(root, `.next-proba-${randomBytes(4).toString('hex')}`);
   mkdirSync(project);
   for (const entry of COPY) cpSync(join(root, entry), join(project, entry), { recursive: true });
-  // Varijable usluga su postavljene, a zastavica nije: „Uskoro!” je zadano i usluge se ne smiju prosljeđivati.
+  // Varijable usluga su postavljene uz `DUCTURA_ULAZ=uskoro`: usluge se ne smiju prosljeđivati.
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NEXT_TELEMETRY_DISABLED: '1',
@@ -57,7 +57,8 @@ beforeAll(async () => {
     INSTITUTION_FRONT_URL: `http://127.0.0.1:${ports[1]}`,
     APLICATION_FRONT_URL: `http://127.0.0.1:${ports[2]}`,
   };
-  delete env['DUCTURA_ULAZ'];
+  env['DUCTURA_ULAZ'] = 'uskoro';
+  delete env['VERCEL_ENV'];
   await run(['build'], env);
   const probe = createServer();
   const port = await listen(probe);

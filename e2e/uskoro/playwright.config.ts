@@ -1,4 +1,4 @@
-// „Uskoro!” (ULAZ-USKORO): zadana izgradnja (`next build` bez DUCTURA_ULAZ), `next start` na :3102, Chromium, Firefox i WebKit.
+// „Uskoro!” (ULAZ-USKORO): izgradnja uz `DUCTURA_ULAZ=uskoro` (`next build`), `next start` na :3102, Chromium, Firefox i WebKit.
 import { defineConfig, devices } from '@playwright/test';
 
 export const USKORO_PORT = 3102;
