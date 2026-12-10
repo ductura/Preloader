@@ -19,6 +19,7 @@ export async function GET() {
 <style>${css}</style>
 </head>
 <body>
+<img class="znak" src="/favicon.svg" alt="" width="56" height="56">
 <main class="sheet">
 <p class="brand">Ductur<span>a</span></p>
 <h1 id="error-title">${escapeHtml(title)}</h1>
