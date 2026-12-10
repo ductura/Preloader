@@ -33,3 +33,21 @@ export const ERROR_VIEW_INPUTS: readonly (number | string)[] = [...VIEWS.keys()]
 export function errorViewFor(status: number | string): ErrorTextKey {
   return VIEWS.get(status) ?? 'general';
 }
+
+/** HTTP status koji stranica ispisuje iznad naslova; stanja bez broja (istek prijave, mreža, opće) ga nemaju. */
+export function errorCodeOf(key: ErrorTextKey): number | undefined {
+  for (const [input, view] of VIEWS) if (view === key && typeof input === 'number') return input;
+  return undefined;
+}
+
+/** Glavna radnja stranice: prijava kad nema prijave, ponovni pokušaj kad je kvar prolazan, inače početna. */
+export type ErrorAction = 'home' | 'login' | 'retry';
+const LOGIN: readonly ErrorTextKey[] = ['unauthenticated', 'sessionExpired'];
+const RETRY: readonly ErrorTextKey[] = ['timeout', 'tooManyRequests', 'internal', 'badGateway', 'unavailable', 'gatewayTimeout', 'offline'];
+
+export function errorActionOf(key: ErrorTextKey): ErrorAction {
+  return LOGIN.includes(key) ? 'login' : RETRY.includes(key) ? 'retry' : 'home';
+}
+
+/** Adresa prijave u aplikaciji. */
+export const LOGIN_PATH = '/aplikacija/prijava';

@@ -11,7 +11,7 @@ type Props = { css: string };
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const { pageAssets } = await import('../scripts/page-assets.ts');
-  return { props: { css: (await pageAssets()).css } };
+  return { props: { css: (await pageAssets()).errorCss } };
 };
 
 export default function ServerError({ css }: Props) {

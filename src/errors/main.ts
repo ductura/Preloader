@@ -3,5 +3,5 @@
 import { showError } from './show.ts';
 
 export function startErrorPage(): void {
-  showError(document, location.search);
+  showError(document, location.search, { href: location.href, referrer: document.referrer });
 }

@@ -36,9 +36,6 @@ body {
   border-radius: var(--radius);
   box-shadow: 0 22px 80px #0003;
 }
-/* PRE-ULAZ-D: znak „D” iznad lista greške; tijelo tada slaže znak i list u sredinu, jedan ispod drugog. */
-body:has(.znak) { align-content: center; gap: 20px; }
-.znak { display: block; }
 .brand { margin: 0 0 12px; font: 400 42px/1.08 var(--ff-display); letter-spacing: -0.025em; }
 .brand span { color: var(--accent); }
 .lead { margin: 0 0 24px; color: var(--ink-2); }
