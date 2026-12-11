@@ -10,9 +10,9 @@ import { renderErrorPage, renderPage } from '../src/page.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 export async function build(outDir: string): Promise<void> {
-  const { script, errorScript, css } = await pageAssets(root);
+  const { script, errorScript, css, errorCss } = await pageAssets(root);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), renderPage({ script, css }));
-  writeFileSync(join(outDir, 'greska.html'), renderErrorPage({ script: errorScript, css }));
+  writeFileSync(join(outDir, 'greska.html'), renderErrorPage({ script: errorScript, css: errorCss }));
 }

@@ -1,0 +1,37 @@
+/* Stil samo stranica greške (404, 500, /greska): ne ulazi u prvi ekran ni u preuzimanje, da njihov proračun ne raste. */
+/* PRE-ULAZ-D: znak „D” iznad lista greške; tijelo tada slaže znak i list u sredinu, jedan ispod drugog. */
+body:has(.znak) { align-content: center; gap: 28px; }
+.znak { display: block; width: clamp(88px, 10vw, 120px); height: auto; }
+/* Stranica greške izgleda kao ostatak javne stranice: tekst stoji na grafitnoj podlozi, bez bijelog lista, sa
+   serifnim naslovom i zlatnim gumbom u bojama tamne ljuske (naslovnica, ulazni ekran aplikacije). */
+.znak + .sheet {
+  --accent: #c8aa6e;
+  --accent-hover: #dcc28a;
+  --accent-ink: #242422;
+  max-width: 640px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--sheet);
+  text-align: center;
+}
+/* Jednostavno: vide se znak, broj, naslov i gumb. Ime i objašnjenje ostaju samo za čitače zaslona. */
+.znak + .sheet .brand, .znak + .sheet .lead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.znak + .sheet h1 { margin: 0 0 28px; font: 400 clamp(34px, 2vw + 26px, 50px)/1.1 var(--ff-display); letter-spacing: -0.02em; }
+.znak + .sheet .button { min-height: 48px; padding: 0 26px; font-size: 15px; }
+.znak + .sheet .kod { margin: 0 0 10px; color: #a8a49a; font: 500 13px/1.2 var(--ff-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.znak + .sheet .natrag { margin: 14px 0 0; font-size: 15px; }
+.znak + .sheet .natrag a { display: inline-block; padding: 12px 8px; }
+/* Ulazak: znak se otkriva slijeva nadesno i zatim lagano lebdi, tekst se redom diže. Bez kretanja ako ga osoba ne želi. */
+@media (prefers-reduced-motion: no-preference) {
+  .znak { animation: znak-crta 0.8s cubic-bezier(0.65, 0, 0.35, 1) both, znak-lebdi 6s ease-in-out 0.8s infinite; }
+  .znak + .sheet > * { animation: znak-digni 0.5s ease-out both; }
+  .znak + .sheet > :nth-child(1) { animation-delay: 0.5s; }
+  .znak + .sheet > :nth-child(2) { animation-delay: 0.6s; }
+  .znak + .sheet > :nth-child(3) { animation-delay: 0.7s; }
+  .znak + .sheet > :nth-child(4) { animation-delay: 0.8s; }
+  .znak + .sheet > :nth-child(n + 5) { animation-delay: 0.9s; }
+}
+@keyframes znak-crta { from { opacity: 0; clip-path: inset(0 100% 0 0); transform: scale(0.92); } }
+@keyframes znak-lebdi { 50% { transform: translateY(-6px); } }
+@keyframes znak-digni { from { opacity: 0; transform: translateY(10px); } }
