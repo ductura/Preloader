@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { connect } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { createEdge, DEFAULT_TARGETS, FALLBACK_CSP, forwardFor, isAppRouterPage, routeFor, targetsFromEnv } from '../deploy/edge/dev-proxy.mjs';
+import { createEdge, DEFAULT_TARGETS, FALLBACK_CSP, forwardFor, isAppRouterPage, listenEdge, routeFor, targetsFromEnv } from '../deploy/edge/dev-proxy.mjs';
 import { BASES, entriesFor, entryFor, LEGACY_REDIRECTS, redirectFor, redirectsFor } from '../deploy/edge/routes.ts';
 
 interface Seen {
@@ -810,6 +810,27 @@ describe('uzvodni nije pokrenut', () => {
     expect(res.headers.get('x-upstream')).toBe('v6');
     const ws = await rawUpgrade('/api/v1/ws', 'ping', port);
     expect(ws).toContain('v6:ping');
+  });
+
+  test('localhost sluša na 127.0.0.1 i na ::1, s istim portom', async () => {
+    const edges = await listenEdge({ targets: targetsFromEnv({ DUCTURA_EDGE_API: `http://127.0.0.1:${preloaderPort}` }), port: 0, host: 'localhost' });
+    servers.push(...edges);
+    const [v4, v6] = edges;
+    const address = v4!.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    expect(address).toMatchObject({ address: '127.0.0.1' });
+    expect((await fetch(`http://127.0.0.1:${port}/api/v1/me`, { redirect: 'manual' })).headers.get('x-upstream')).toBe('preloader');
+    // CI (Linux) uvijek ima ::1; lokalno bez IPv6 provjerava se samo 127.0.0.1.
+    if (!v6 && !process.env['CI']) return;
+    expect(v6?.address()).toMatchObject({ address: '::1', port });
+    expect((await fetch(`http://[::1]:${port}/api/v1/me`, { redirect: 'manual' })).headers.get('x-upstream')).toBe('preloader');
+  });
+
+  test('izričita adresa DUCTURA_EDGE_HOST ostaje jedna', async () => {
+    const edges = await listenEdge({ targets: targetsFromEnv({}), port: 0, host: '127.0.0.1' });
+    servers.push(...edges);
+    expect(edges).toHaveLength(1);
+    expect(edges[0]?.address()).toMatchObject({ address: '127.0.0.1' });
   });
 
   test('bez preloadera 502 s kratkim tekstom, i za stranicu i za uslugu', async () => {

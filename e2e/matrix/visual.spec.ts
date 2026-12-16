@@ -16,7 +16,7 @@ const WIDTHS = [1440, 768, 400] as const;
 async function open(page: Page, width: number, path: string): Promise<void> {
   await page.setViewportSize({ width, height: 900 });
   await page.route('**/*', (route) =>
-    fromPreloader(new URL(route.request().url()), ['/', '/greska.html']) ? route.continue() : route.fulfill({ status: 404, body: '' }),
+    fromPreloader(new URL(route.request().url()), ['/', '/greska.html', '/favicon.svg']) ? route.continue() : route.fulfill({ status: 404, body: '' }),
   );
   // Sat stoji prije učitavanja: prvi ekran se ne preusmjerava i ništa ne ovisi o vremenu.
   await page.clock.install({ time: CLOCK_START });

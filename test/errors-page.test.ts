@@ -2,9 +2,9 @@
 // DAN-935-2: stranica greške prikazuje tekst iz `errorText` za svaki unos kataloga; nepoznato daje opću stranicu.
 import catalog from '@ductura/contracts/errors/catalog.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
-import { errorInputFrom, showError } from '../src/errors/index.ts';
+import { LOGIN_PATH, errorActionOf, errorCodeOf, errorInputFrom, errorViewFor, retryTarget, showError, type ErrorOrigin } from '../src/errors/index.ts';
 import { renderErrorPage } from '../src/page.ts';
-import { errorText } from '../src/text.ts';
+import { errorText, text } from '../src/text.ts';
 
 type Key = keyof typeof errorText;
 
@@ -65,6 +65,71 @@ describe('stranica greške: svaki unos kataloga', () => {
     expect(searchOf('?status=4\t0\r\n4 ')).toBe('?status=404');
     expect(searchOf('?status=404%0A')).toBe('?status=404%0A');
     expectShown('?status=404%0A', 'general');
+  });
+
+  it('broj greške stoji iznad naslova samo kad stanje ima HTTP status', () => {
+    for (const [q, shown] of [['?status=404', 'Greška 404'], ['?status=503', 'Greška 503'], ['?status=401', 'Greška 401']] as const) {
+      const code = visit(q).doc.getElementById('error-code');
+      expect(code?.textContent, q).toBe(shown);
+      expect(code?.hidden, q).toBe(false);
+    }
+    for (const q of ['', '?status=offline', '?status=session_expired', '?status=418', '?status=999']) {
+      const code = visit(q).doc.getElementById('error-code');
+      expect(code?.textContent, q).toBe('');
+      expect(code?.hidden, q).toBe(true);
+    }
+  });
+
+  it('gumb ovisi o grešci: prijava, ponovni pokušaj ili početna', () => {
+    const buttonOf = (q: string, origin?: ErrorOrigin) => {
+      const doc = new DOMParser().parseFromString(renderErrorPage({ script: '', css: '' }), 'text/html');
+      showError(doc, searchOf(q), origin);
+      return { button: doc.querySelector('a.button'), home: doc.getElementById('error-home') };
+    };
+    for (const q of ['?status=401', '?status=session_expired']) {
+      const { button, home } = buttonOf(q);
+      expect(button?.textContent, q).toBe(text.login);
+      expect(button?.getAttribute('href'), q).toBe(LOGIN_PATH);
+      expect(home?.hidden, q).toBe(false);
+    }
+    const origin = { href: 'https://ductura.test/greska.html?status=503', referrer: 'https://ductura.test/aplikacija/zadaci?x=1' };
+    for (const q of ['?status=408', '?status=429', '?status=500', '?status=502', '?status=503', '?status=504', '?status=offline']) {
+      const { button, home } = buttonOf(q, origin);
+      expect(button?.textContent, q).toBe(text.retry);
+      expect(button?.getAttribute('href'), q).toBe('/aplikacija/zadaci?x=1');
+      expect(home?.hidden, q).toBe(false);
+      expect(home?.querySelector('a')?.getAttribute('href'), q).toBe('/');
+    }
+    for (const q of ['', '?status=400', '?status=403', '?status=404', '?status=418']) {
+      const { button, home } = buttonOf(q, origin);
+      expect(button?.textContent, q).toBe(text.home);
+      expect(button?.getAttribute('href'), q).toBe('/');
+      expect(home?.hidden, q).toBe(true);
+    }
+  });
+
+  it('errorActionOf i errorCodeOf pokrivaju svaki tekst', () => {
+    for (const key of Object.keys(errorText) as Key[]) {
+      expect(['home', 'login', 'retry'], key).toContain(errorActionOf(key));
+      const code = errorCodeOf(key);
+      if (code !== undefined) expect(errorViewFor(code), key).toBe(key);
+    }
+    expect(errorCodeOf('sessionExpired')).toBeUndefined();
+    expect(errorCodeOf('offline')).toBeUndefined();
+    expect(errorCodeOf('general')).toBeUndefined();
+  });
+
+  it('ponovni pokušaj vodi samo na isti izvor, nikad na stranicu greške ni na tuđu adresu', () => {
+    const here = 'https://ductura.test/greska.html?status=503';
+    expect(retryTarget({ href: here, referrer: 'https://ductura.test/aplikacija/rad/7?a=b#c' })).toBe('/aplikacija/rad/7?a=b');
+    expect(retryTarget({ href: here, referrer: '' })).toBe('/');
+    expect(retryTarget({ href: here, referrer: 'nije adresa' })).toBe('/');
+    expect(retryTarget({ href: here, referrer: 'https://zlo.test/aplikacija' })).toBe('/');
+    expect(retryTarget({ href: here, referrer: 'https://ductura.test/greska?status=500' })).toBe('/');
+    expect(retryTarget({ href: here, referrer: 'javascript:alert(1)' })).toBe('/');
+    // Rub poslužuje stranicu greške na adresi koja nije uspjela: ponovni pokušaj je ta ista adresa.
+    expect(retryTarget({ href: 'https://ductura.test/api/v1/me?x=1', referrer: '' })).toBe('/api/v1/me?x=1');
+    expect(retryTarget({ href: 'https://ductura.test//zlo.test/a', referrer: '' })).toBe('/');
   });
 
   it('errorInputFrom: broj samo za točno tri ASCII znamenke', () => {

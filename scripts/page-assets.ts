@@ -29,15 +29,24 @@ export interface PageAssets {
   /** Stranica greške (`src/errors/main.ts`); tekstovi grešaka nisu u skripti prvog ekrana (DAN-935-2). */
   errorScript: string;
   css: string;
+  /** Stil stranica greške: zajednički stil i `src/errors/style.css`, koji prvi ekran ne nosi (proračun). */
+  errorCss: string;
+}
+
+/** Zajednički stil (`src/style.css`) za ugradnju u stranicu: bez komentara i suvišnih razmaka. */
+export function inlineStyle(root: string = process.cwd(), extra = ''): string {
+  const css = `${readFileSync(join(root, 'src/style.css'), 'utf8')}\n${extra}`
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+  if (/<\/style/i.test(css)) throw new Error('inline style contains </style');
+  return css;
 }
 
 export async function pageAssets(root: string = process.cwd()): Promise<PageAssets> {
-  const css = readFileSync(join(root, 'src/style.css'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
-  if (/<\/style/i.test(css)) throw new Error('inline style contains </style');
+  const css = inlineStyle(root);
   return {
     script: await bundle(root, 'src/main.ts', 'startPreloader'),
     errorScript: await bundle(root, 'src/errors/main.ts', 'startErrorPage'),
     css,
+    errorCss: inlineStyle(root, readFileSync(join(root, 'src/errors/style.css'), 'utf8')),
   };
 }

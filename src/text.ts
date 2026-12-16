@@ -9,11 +9,17 @@ export const text = {
   openApp: 'Otvori Ducturu u pregledniku',
   noscript: 'Bez JavaScripta odaberite sami:',
   home: 'Natrag na početnu stranicu',
+  login: 'Prijava',
+  retry: 'Pokušajte ponovno',
+  errorCode: 'Greška',
   choiceTitle: 'Odaberite sami',
   choiceView: 'Prikaz',
   views: { desktop: 'Računalo', mobile: 'Mobitel' },
   choicePackage: 'Desktop paket',
 } as const;
+
+/** Stranica „Uskoro!” (ULAZ-USKORO): znak i naslov, ništa drugo. */
+export const uskoroText = { title: 'Ductura', heading: 'Uskoro!' } as const;
 
 /** Stanja greške (P-0.5); ključ bira `errorViewFor` iz `src/errors/`. */
 export const errorText = {

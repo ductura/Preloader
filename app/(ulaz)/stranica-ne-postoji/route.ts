@@ -7,7 +7,7 @@ const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll(
 
 // Lokalni edge hashira jedini ugrađeni stil i očekuje 404 bez JavaScripta.
 export async function GET() {
-  const { css } = await pageAssets();
+  const { errorCss: css } = await pageAssets();
   const { title, body } = errorText.notFound;
   const html = `<!doctype html>
 <html lang="hr">
@@ -19,8 +19,10 @@ export async function GET() {
 <style>${css}</style>
 </head>
 <body>
+<img class="znak" src="/favicon.svg" alt="" width="112" height="112">
 <main class="sheet">
 <p class="brand">Ductur<span>a</span></p>
+<p id="error-code" class="kod">${escapeHtml(text.errorCode)} 404</p>
 <h1 id="error-title">${escapeHtml(title)}</h1>
 <p id="error-body" class="lead">${escapeHtml(body)}</p>
 <p><a class="button" href="/">${escapeHtml(text.home)}</a></p>

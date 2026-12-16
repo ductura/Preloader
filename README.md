@@ -60,3 +60,15 @@ Tekstovi stanja greške nisu na glavnoj stranici: `/greska.html?status=<status i
 - iPadOS 13+ u zadanom načinu predstavlja se kao Mac. Za njega treba dodati provjeru na klijentu (`navigator.maxTouchPoints`).
 - Za Windows na ARM-u i Apple Silicon/Intel treba odlučiti nude li se zasebni paketi.
 - Usklađivanje s jednim web repozitorijem (putanja `/app/`) ide zasebnim korakom.
+
+## Uskoro! (ULAZ-USKORO, 9. 12. 2026.)
+
+Do daljnjega ductura.org prikazuje samo stranicu „Uskoro!” (`pages/uskoro.tsx`) na cijeloj domeni, i to samo u produkcijskoj izgradnji: `next.config.ts` prepisuje svaku adresu na nju (`src/uskoro/mode.ts`), a rewriteovi usluga (`/api/v1`, `/admin`, …) se ne dodaju, pa ništa iza nije dostupno. Kod preusmjerivača ostaje u repou, isključen. Svaka druga izgradnja daje puni ulaz. `pnpm e2e` prvo provjerava „Uskoro!” (`e2e/uskoro/`, uz `DUCTURA_ULAZ=uskoro`), zatim stari ulaz (`DUCTURA_ULAZ=puni`, `.next-puni`). Snimke: `docs/uskoro/`.
+
+| Okruženje | `VERCEL_ENV` | `DUCTURA_ULAZ` | Ulaz |
+| --- | --- | --- | --- |
+| Vercel produkcija (ductura.org) | `production` | bez | „Uskoro!” |
+| Vercel preview, staging | `preview` | bez | puni |
+| `pnpm dev`, `pnpm sve`, sistem e2e | bez | bez | puni |
+| bilo koje | bilo koji | `uskoro` | „Uskoro!” |
+| bilo koje | bilo koji | `puni` | puni (uvijek pobjeđuje) |

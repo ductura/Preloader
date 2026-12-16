@@ -92,7 +92,7 @@ function serviceOfDestination(env: Record<string, string>, destination: string):
 async function rewritesFor(env: Record<string, string>): Promise<NextRewrites> {
   const saved = { ...process.env };
   for (const service of SERVICE_NAMES) delete process.env[SERVICES[service].rewriteEnv];
-  Object.assign(process.env, env);
+  Object.assign(process.env, env, { DUCTURA_ULAZ: 'puni' });
   try {
     const rewrites = await nextConfig.rewrites?.();
     if (!rewrites || Array.isArray(rewrites)) throw new Error('next.config.ts mora vratiti beforeFiles, afterFiles i fallback');
@@ -438,7 +438,7 @@ describe('podrijetlo s putanjom ruši izgradnju', () => {
       const { code, out } = await new Promise<{ code: number | null; out: string }>((resolve, reject) => {
         const child = spawn(process.execPath, [join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'build'], {
           cwd: project,
-          env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', WEB_OTHER_URL: 'https://other.example.test/o' },
+          env: { ...process.env, DUCTURA_ULAZ: 'puni', NEXT_TELEMETRY_DISABLED: '1', WEB_OTHER_URL: 'https://other.example.test/o' },
           stdio: ['ignore', 'pipe', 'pipe'],
         });
         let log = '';

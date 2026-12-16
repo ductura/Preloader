@@ -453,19 +453,51 @@ export async function createEdge({ targets = targetsFromEnv({}), log = () => {} 
   return server;
 }
 
-/** Pokretanje: `node deploy/edge/dev-proxy.mjs` (ili `pnpm edge`). */
+/** @param {import('node:http').Server} server @param {string} address @param {number} port */
+function listenOn(server, address, port) {
+  return new Promise((resolveListen, reject) => {
+    server.once('error', reject);
+    server.listen(port, address, () => {
+      server.off('error', reject);
+      resolveListen(server);
+    });
+  });
+}
+
+/**
+ * Edge na adresi `host`. Za `localhost` sluša na obje loopback adrese, 127.0.0.1 i ::1: preglednik i Node
+ * razrješavaju `localhost` različito po sustavu, pa jedna adresa ponekad odbije vezu. Nikad `::` (sva sučelja).
+ * Bez IPv6 na računalu ostaje samo 127.0.0.1; zauzet port na bilo kojoj adresi je greška.
+ * @param {{ targets?: Targets, port: number, host: string, log?: (line: string) => void }} options
+ * @returns {Promise<import('node:http').Server[]>}
+ */
+export async function listenEdge({ targets, port, host, log = () => {} }) {
+  if (host !== 'localhost') return [await listenOn(await createEdge({ targets, log }), host, port)];
+  const v4 = await listenOn(await createEdge({ targets, log }), '127.0.0.1', port);
+  const address = v4.address();
+  const actual = typeof address === 'object' && address ? address.port : port;
+  try {
+    return [v4, await listenOn(await createEdge({ targets, log }), '::1', actual)];
+  } catch (error) {
+    const code = /** @type {NodeJS.ErrnoException} */ (error).code;
+    if (code === 'EADDRNOTAVAIL' || code === 'EAFNOSUPPORT') {
+      log('::1 nije dostupan, edge sluša samo na 127.0.0.1');
+      return [v4];
+    }
+    await new Promise((done) => v4.close(() => done(undefined)));
+    throw error;
+  }
+}
+
+/** Pokretanje: `node deploy/edge/dev-proxy.mjs` (ili `pnpm edge`). Vraća poslužitelje (jedan po adresi). */
 export async function main(env = process.env) {
   const port = Number(env['DUCTURA_EDGE_PORT'] || DEFAULT_PORT);
   const host = env['DUCTURA_EDGE_HOST'] || 'localhost';
   const targets = targetsFromEnv(env);
-  const server = await createEdge({ targets, log: (line) => console.error(`[edge] ${line}`) });
-  await new Promise((resolveListen, reject) => {
-    server.once('error', reject);
-    server.listen(port, host, () => resolveListen(undefined));
-  });
+  const servers = await listenEdge({ targets, port, host, log: (line) => console.error(`[edge] ${line}`) });
   console.log(`[edge] sluša na http://localhost:${port}/`);
   for (const [key, target] of Object.entries(targets)) console.log(`[edge]   ${key} -> ${target.host}`);
-  return server;
+  return servers;
 }
 
 if (isMain(import.meta.url)) {
