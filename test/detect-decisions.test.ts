@@ -1,3 +1,6 @@
+import { signalsFrom as preloaderSignalsFrom } from '../src/detect/signals.ts';
+import { resolvePlatform as sharedResolvePlatform, signalsFrom as sharedSignalsFrom } from '../src/detect/device-platform/index.ts';
+import { resolvePlatform as preloaderResolvePlatform } from '../src/detect/view.ts';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -145,4 +148,24 @@ test('odluke stanu u ostatak proračuna veličine iz P-0.1', async () => {
   expect(decisions).toBeLessThan(1024);
   // Od P-0.3 stranica sama ugrađuje odluke, pa se mjeri izgrađena stranica, ne zbroj.
   expect(page).toBeLessThanOrEqual(budget.total);
+});
+
+describe('dijeljeni izvor klasifikacije platforme', () => {
+  test('usmjeravanje Preloadera ne uvodi novi signal', () => {
+    const browser = { userAgent: '', platform: 'MacIntel', maxTouchPoints: 5 };
+    expect(preloaderResolvePlatform(preloaderSignalsFrom(browser))).toBe('other');
+    expect(sharedResolvePlatform(sharedSignalsFrom(browser))).toBe('ios');
+  });
+  test.each([
+    [{ userAgent: '', platform: 'Win32' }, 'windows'],
+    [{ userAgent: '', platform: 'MacIntel', maxTouchPoints: 5 }, 'ios'],
+    [{ userAgent: 'Macintosh', platform: 'Win32', maxTouchPoints: 0 }, 'macos'],
+    [{ userAgent: 'Windows NT', userAgentData: { platform: ' macOS ', mobile: false } }, 'macos'],
+    [{ userAgent: 'Windows NT', userAgentData: { platform: 'constructor', mobile: false } }, 'windows'],
+    [{ userAgent: '' }, 'other'],
+  ] as const)('istovjetno razrješava %j', (browser, expected) => {
+    const signals = sharedSignalsFrom(browser);
+    expect(sharedResolvePlatform(signals)).toBe(expected);
+    expect(preloaderResolvePlatform(signals)).toBe(expected);
+  });
 });
