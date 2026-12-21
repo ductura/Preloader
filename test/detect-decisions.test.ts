@@ -151,6 +151,17 @@ test('odluke stanu u ostatak proračuna veličine iz P-0.1', async () => {
 });
 
 describe('dijeljeni izvor klasifikacije platforme', () => {
+  test('prepoznaje sustav i bez Object.hasOwn u starijim preglednicima', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(Object, 'hasOwn')!;
+    try {
+      Object.defineProperty(Object, 'hasOwn', { ...descriptor, value: undefined });
+      const os = sharedResolvePlatform({ userAgent: 'Macintosh', hints: { platform: 'macOS', mobile: false } });
+      Object.defineProperty(Object, 'hasOwn', descriptor);
+      expect(os).toBe('macos');
+    } finally {
+      Object.defineProperty(Object, 'hasOwn', descriptor);
+    }
+  });
   test('usmjeravanje Preloadera ne uvodi novi signal', () => {
     const browser = { userAgent: '', platform: 'MacIntel', maxTouchPoints: 5 };
     expect(preloaderResolvePlatform(preloaderSignalsFrom(browser))).toBe('other');

@@ -75,7 +75,7 @@ const isTouchMac = (s: Signals): boolean => (s.maxTouchPoints ?? 0) > 1;
 /** Sustav iz signala; client hints pobjeđuju UA kad se ne slažu. */
 export function resolvePlatform(s: Signals): Os {
   const hint = s.hints?.platform.trim().toLowerCase() ?? '';
-  const hinted = Object.hasOwn(HINT_PLATFORMS, hint) ? HINT_PLATFORMS[hint] : undefined;
+  const hinted = Object.prototype.hasOwnProperty.call(HINT_PLATFORMS, hint) ? HINT_PLATFORMS[hint] : undefined;
   const reported = hinted ?? detectOs(s.userAgent);
   const os = reported === 'other' ? osFromLegacyPlatform(s.legacyPlatform) : reported;
   return os === 'macos' && isTouchMac(s) ? 'ios' : os;
