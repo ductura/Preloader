@@ -38,7 +38,7 @@ for (const { screen, token } of ONE_STEP) {
     // Bez osnovne snimke ili uz `-u` usporedba bi zapisala izmijenjenu stranicu kao osnovnu.
     const baseline = `${screen.name}-1440.png`;
     expect(existsSync(test.info().snapshotPath(baseline, { kind: 'screenshot' })), `baseline ${baseline} exists`).toBe(true);
-    expect(['none', 'missing'], 'negatives run without --update-snapshots').toContain(test.info().config.updateSnapshots);
+    expect(['none', 'default'], 'negatives run without --update-snapshots').toContain(test.info().config.updateSnapshots);
     await open(page, 1440, screen.path);
     const current = await page.evaluate((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim(), token);
     expect(current, `${token} is a #rrggbb colour`).toMatch(/^#[0-9a-f]{6}$/i);
