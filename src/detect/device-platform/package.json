@@ -1,0 +1,9 @@
+{
+  "name": "@ductura/device-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-local platform classification shared by Ductura clients",
+  "type": "module",
+  "exports": "./index.ts",
+  "files": ["index.ts"]
+}
