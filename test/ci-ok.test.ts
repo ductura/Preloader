@@ -115,11 +115,11 @@ test('ci-ok allows a skip only for the job named in ALLOW_SKIPPED', () => {
   assert.match(run(needs({ a: 'success' }), 'nope').out, /allow-skipped names a job that is not in needs: nope/);
 });
 
-// DAN-1561: the shared scans of ductura/.github are called, pinned to a full SHA, and counted by ci-ok.
+// DAN-1561: the shared scans of ductura/zajednicke-provjere are called, pinned to a full SHA, and counted by ci-ok.
 test('ci.yml calls the shared secret-scan and dependency-review pinned to a SHA', () => {
   const jobs = jobsOf(workflow);
   for (const name of ['secret-scan', 'dependency-review']) {
-    assert.match(String(jobs[name]?.['uses']), new RegExp(`^ductura/\\.github/\\.github/workflows/${name}\\.yml@[0-9a-f]{40}$`));
+    assert.match(String(jobs[name]?.['uses']), new RegExp(`^ductura/zajednicke-provjere/\\.github/workflows/${name}\\.yml@[0-9a-f]{40}$`));
     assert.ok(needsOf(ciOk).includes(name), `ci-ok needs ${name}`);
   }
   assert.match(String(jobs['dependency-review']?.['if']), /github\.event_name == 'pull_request'/);
