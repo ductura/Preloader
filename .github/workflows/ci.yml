@@ -9,19 +9,20 @@ permissions:
   contents: read
 jobs:
   node:
-    uses: ductura/.github/.github/workflows/ci-node.yml@98f62800577910b24451809d40c247ee1f04c7c1 # main, DAN-735
+    permissions: { contents: read, packages: read } # what ci-node.yml needs
+    uses: ductura/zajednicke-provjere/.github/workflows/ci-node.yml@eb524c3446546441f8aa2b838c6c72b72aa0867d # main 2026-12-24
     with:
       scripts: typecheck test build budget
-  # DAN-1561: the shared scans of ductura/.github, pinned to a commit of its main.
+  # DAN-1561: the shared scans of ductura/zajednicke-provjere, pinned to a commit of its main.
   # secret-scan reads the full history; dependency-review compares what a pull
   # request changes, so on push it is skipped (ci-ok allows exactly that skip).
   secret-scan:
     permissions: { contents: read }
-    uses: ductura/.github/.github/workflows/secret-scan.yml@f2ad16d2ee7c7694123252ca4d4e8b78366334ee # main, DAN-1561
+    uses: ductura/zajednicke-provjere/.github/workflows/secret-scan.yml@eb524c3446546441f8aa2b838c6c72b72aa0867d # main 2026-12-24
   dependency-review:
     if: ${{ github.event_name == 'pull_request' }}
     permissions: { contents: read }
-    uses: ductura/.github/.github/workflows/dependency-review.yml@f2ad16d2ee7c7694123252ca4d4e8b78366334ee # main, DAN-1561
+    uses: ductura/zajednicke-provjere/.github/workflows/dependency-review.yml@eb524c3446546441f8aa2b838c6c72b72aa0867d # main 2026-12-24
 
   # P-0.11: matrica uređaja u tri motora (Chromium, Firefox, WebKit). Opera je ručna provjera.
   # DAN-1101: the job runs in the official Playwright image (tag index, pinned by
