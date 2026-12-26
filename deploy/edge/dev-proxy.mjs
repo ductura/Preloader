@@ -4,7 +4,7 @@
 // Rute su u tablici `routes.ts`, iz koje čitaju i rewriteovi Nexta (src/rewrites.ts). Karta adresa D-318:
 //   /                      -> naslovnica fronta institucije (:5173, putanja /aplikacija/naslovnica)
 //   /ulaz                  -> preloader (Next.js, :3100; Next ga prepisuje na svoj /)
-//   /preuzimanja, /pomoc, /kontakt, /uvjeti-koristenja, /privatnost, /pristupacnost, /stanje
+//   /preuzimanja, /pomoc, /kontakt, /uvjeti-koristenja, /privatnost, /pristupacnost, /stanje, /provjera
 //                          -> front institucije, ista putanja pod /aplikacija
 //   /aplikacija, /aplikacija/*         -> front institucije, ista putanja (osnova /aplikacija, KA-11-EDGE)
 //   /administracija, /administracija/* -> Aplication_front (:3120), ista putanja (osnova /administracija)

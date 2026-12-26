@@ -263,6 +263,7 @@ const ALL: Row[] = [
   { path: '/privatnost', rewrite: toService('front', '/aplikacija/privatnost') },
   { path: '/pristupacnost', rewrite: toService('front', '/aplikacija/pristupacnost') },
   { path: '/stanje', rewrite: toService('front', '/aplikacija/stanje') },
+  { path: '/provjera', rewrite: toService('front', '/aplikacija/provjera') },
   // Aplikacija i administracija doslovno: obje usluge su prešle na javnu adresu (KA-03-WEB, Aplication_front#24).
   { path: '/aplikacija', rewrite: toService('front', '/aplikacija') },
   { path: '/aplikacija/zadaci?x=1', rewrite: toService('front', '/aplikacija/zadaci?x=1') },

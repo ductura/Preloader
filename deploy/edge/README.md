@@ -21,7 +21,7 @@ Odluka vlasnika 26. 11. 2026., vrijedi lokalno i na ductura.org. Javne putanje s
 | --- | --- |
 | `/` | front institucije, `/aplikacija/naslovnica`; resursi stranice su pod `/aplikacija/_next/` |
 | `/ulaz`, `/ulaz/` | preloader; njegov Next ih prepisuje na stranicu `/` (`entryRewrites`, `beforeFiles`) |
-| `/preuzimanja`, `/pomoc`, `/kontakt`, `/uvjeti-koristenja`, `/privatnost`, `/pristupacnost`, `/stanje` (i `…/*`) | front institucije, ista putanja pod `/aplikacija` |
+| `/preuzimanja`, `/pomoc`, `/kontakt`, `/uvjeti-koristenja`, `/privatnost`, `/pristupacnost`, `/stanje`, `/provjera` (i `…/*`) | front institucije, ista putanja pod `/aplikacija` |
 | `/aplikacija`, `/aplikacija/*` | front institucije, ista putanja (osnova `/aplikacija`, KA-03-WEB) |
 | `/administracija`, `/administracija/*` | Aplication_front, ista putanja (osnova `/administracija`, Aplication_front#24) |
 

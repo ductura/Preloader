@@ -73,7 +73,7 @@ describe('serviceRewrites', () => {
 describe('entryRewrites (karta adresa D-318, DAN-1574)', () => {
   const front = 'https://front.example.test';
   const admin = 'https://admin.example.test';
-  const pages = ['/preuzimanja', '/pomoc', '/kontakt', '/uvjeti-koristenja', '/privatnost', '/pristupacnost', '/stanje'];
+  const pages = ['/preuzimanja', '/pomoc', '/kontakt', '/uvjeti-koristenja', '/privatnost', '/pristupacnost', '/stanje', '/provjera'];
 
   test('/ na naslovnicu, /ulaz na preloader, javne stranice i /aplikacija na front, /administracija na admin', () => {
     expect(entryRewrites(ENV)).toEqual([

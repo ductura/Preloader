@@ -154,6 +154,7 @@ describe('next start: rewriteovi do usluga', () => {
     ['GET', '/', 'front', '/aplikacija/naslovnica'],
     ['GET', '/?izvor=a&put=%2Fapp%2Fweb%2F', 'front', '/aplikacija/naslovnica?izvor=a&put=%2Fapp%2Fweb%2F'],
     ['GET', '/pomoc', 'front', '/aplikacija/pomoc'],
+    ['GET', '/provjera', 'front', '/aplikacija/provjera'],
     ['GET', '/stanje?x=1', 'front', '/aplikacija/stanje?x=1'],
     ['GET', '/preuzimanja/windows/a.msi', 'front', '/aplikacija/preuzimanja/windows/a.msi'],
     ['GET', '/aplikacija', 'front', '/aplikacija'],
