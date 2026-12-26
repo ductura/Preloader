@@ -120,6 +120,7 @@ export const PUBLIC_PAGES: readonly string[] = Object.freeze([
   '/privatnost',
   '/pristupacnost',
   '/stanje',
+  '/provjera',
 ]);
 
 /**

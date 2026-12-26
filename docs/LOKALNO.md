@@ -76,7 +76,7 @@ Sam edge bez ostalih usluga: `pnpm build && pnpm start` u jednom terminalu i `pn
 |---|---|
 | `/` (uz isti upit) | naslovnica fronta institucije :5173, putanja `/aplikacija/naslovnica`; adresa ostaje `/` |
 | `/ulaz`, `/ulaz/` | preloader (Next.js) :3100; Next ih sam prepisuje na svoju stranicu `/`; `X-Robots-Tag: noindex` |
-| `/preuzimanja`, `/pomoc`, `/kontakt`, `/uvjeti-koristenja`, `/privatnost`, `/pristupacnost`, `/stanje` (i `…/*`) | front institucije :5173, ista putanja pod `/aplikacija` (npr. `/aplikacija/stanje`); adresa ostaje kratka |
+| `/preuzimanja`, `/pomoc`, `/kontakt`, `/uvjeti-koristenja`, `/privatnost`, `/pristupacnost`, `/stanje`, `/provjera` (i `…/*`) | front institucije :5173, ista putanja pod `/aplikacija` (npr. `/aplikacija/stanje`); adresa ostaje kratka |
 | `/aplikacija`, `/aplikacija/*` | front institucije :5173, ista putanja (osnova `/aplikacija`, KA-03-WEB); `X-Robots-Tag: noindex` |
 | `/administracija`, `/administracija/*` | Aplication_front :3120, ista putanja (osnova `/administracija`, Aplication_front#24); `X-Robots-Tag: noindex` |
 | `/greska.html`, `/_next/*` i sve ostalo | preloader (Next.js) :3100; drugo od GET i HEAD daje `405` |

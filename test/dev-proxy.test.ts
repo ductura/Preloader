@@ -368,6 +368,8 @@ describe('karta adresa (D-318, DAN-1574): javne putanje', () => {
     ['/privatnost', 'front', '/aplikacija/privatnost', false],
     ['/pristupacnost', 'front', '/aplikacija/pristupacnost', false],
     ['/stanje', 'front', '/aplikacija/stanje', false],
+    ['/provjera', 'front', '/aplikacija/provjera', false],
+    ['/provjerax', 'preloader', '/provjerax', false],
     // Osnova fronta je `/aplikacija` (KA-03-WEB, KA-11-EDGE): putanja ide doslovno.
     ['/aplikacija', 'front', '/aplikacija', true],
     ['/aplikacija/', 'front', '/aplikacija/', true],
